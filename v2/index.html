@@ -173,7 +173,7 @@ svg text{font-family:var(--f)}
 .ychk.bad{background:#FEF2F2;box-shadow:inset 0 0 0 1px #FCA5A5}
 .ychk.warn2{background:#FFFBEB;box-shadow:inset 0 0 0 1px #FCD34D}
 /* nav, sheet, toast */
-nav.tabs{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:500px;margin:0 auto;height:62px;border-radius:22px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 10px 24px rgba(15,23,42,.12);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:20}
+nav.tabs{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:500px;margin:0 auto;height:62px;border-radius:22px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 24px rgba(15,23,42,.12);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:20}
 nav.tabs button{border:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--muted)}
 nav.tabs button span{height:26px;display:flex;align-items:center;justify-content:center}
 nav.tabs svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -253,7 +253,7 @@ function addEntry(e){const k=e.d.slice(0,7);S.months[k]=(S.months[k]||[]).concat
 function removeEntry(id){for(const k in S.months){const i=S.months[k].findIndex(x=>x.id===id);if(i>=0){S.months[k]=S.months[k].filter(x=>x.id!==id);writeMonth(k);return;}}}
 function findEntry(id){for(const k in S.months){const e=S.months[k].find(x=>x.id===id);if(e)return e;}return null;}
 /* ---------- version & storage keys ---------- */
-const APP_VERSION='2.0.1 미리보기 · 2026.11.27';
+const APP_VERSION='2.0.2 미리보기 · 2026.11.27';
 const STORE='gagyebu_v2';          // v2's own data
 const LEGACY='gagyebu_v1';         // v1 data: read only, never written by v2
 const PREVIEW=/\/v2(\/|$)/.test(location.pathname);
@@ -365,6 +365,11 @@ function render(){
     if(or.left<cr.left)c.scrollLeft-=(cr.left-or.left)+16;
     else if(or.right>cr.right)c.scrollLeft+=(or.right-cr.right)+16;
   });
+  // the chosen category tab sits on the item panel; where the tab reaches a panel corner, square that corner off
+  const pn=el.querySelector('.panel'),row=el.querySelector('.chips:not(.filters)');
+  if(pn&&row){const fix=()=>{const on=row.querySelector('.chip.on');if(!on)return;const pr=pn.getBoundingClientRect(),tr=on.getBoundingClientRect();
+      pn.style.borderTopLeftRadius=(tr.left-pr.left<18&&tr.right>pr.left)?'0':'16px';pn.style.borderTopRightRadius=(pr.right-tr.right<18&&tr.left<pr.right)?'0':'16px';};
+    fix();row.onscroll=fix;}
   if(S.intro&&!render.introTimer){render.introTimer=setTimeout(()=>{S.intro=false;},2600);}
 }
 
