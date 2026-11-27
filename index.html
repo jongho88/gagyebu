@@ -157,6 +157,9 @@ section[aria-label="지출 입력"]{gap:10px}
 .items{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .item{min-height:38px;padding:4px 4px;font-size:13px;font-weight:500;line-height:1.2;border-radius:10px}
 .item.on{font-weight:700}
+
+.hid .field{opacity:.5}
+.hidebtn{height:40px;padding:0 12px;font-size:14px;flex:0 0 auto;white-space:nowrap}
 </style>
 
 </head>
@@ -303,7 +306,7 @@ function vInput(){
   let fav=Object.keys(u).sort((a,b)=>u[b]-u[a]).slice(0,8).map(k=>k.split('|'));
   fav=fav.filter(([g,c])=>S.groups.some(x=>x.name===g&&x.items.includes(c)));
   if(fav.length<4){for(const p of STARTER_FAV){if(fav.length>=6)break;if(!fav.some(f=>f[0]===p[0]&&f[1]===p[1])&&S.groups.some(x=>x.name===p[0]&&x.items.includes(p[1])))fav.push(p);}}
-  const og=S.groups.find(x=>x.name===S.openGroup)||S.groups[0];
+  const vis=S.groups.filter(g=>!g.hidden);const og=vis.find(x=>x.name===S.openGroup)||vis[0];
   const ok=cents>0&&S.g&&S.c;
   return '<section class="screen" aria-label="지출 입력">'+
   '<div class="row between"><label class="pill row" style="position:relative" for="f-date"><span>'+(S.date===todayStr()?'오늘 · ':'')+esc(dateLabel(S.date))+'</span>'+
@@ -311,9 +314,9 @@ function vInput(){
     '</div>'+
   '<div class="stick" aria-label="입력 중인 금액"><span class="p">'+(S.c?'<span class="dot" style="background:'+color(S.g)+'"></span>'+esc(S.c):'')+'</span><span id="amt-v" class="v num'+(cents?'':' zero')+'">'+money(cents)+'</span></div>'+
   '<div style="display:flex;flex-direction:column;gap:6px"><span class="label">분류</span><div class="chips">'+
-    S.groups.map(g=>'<button type="button" class="chip'+(og&&g.name===og.name?' on':'')+'" data-open="'+esc(g.name)+'"><span class="dot" style="background:'+color(g.name)+'"></span>'+esc(g.name)+'</button>').join('')+
+    vis.map(g=>'<button type="button" class="chip'+(og&&g.name===og.name?' on':'')+'" data-open="'+esc(g.name)+'"><span class="dot" style="background:'+color(g.name)+'"></span>'+esc(g.name)+'</button>').join('')+
   '</div></div>'+
-  (og?'<div class="items">'+og.items.map(c=>{const on=S.g===og.name&&S.c===c;return '<button type="button" class="item'+(on?' on':'')+'" data-pick="'+esc(og.name)+'" data-item="'+esc(c)+'"'+(on?' style="background:'+color(og.name)+'"':'')+'>'+esc(c).replace(/\//g,'/<wbr>')+'</button>';}).join('')+'</div>':'')+
+  (og?'<div class="items">'+og.items.filter(c=>!isHiddenItem(og,c)).map(c=>{const on=S.g===og.name&&S.c===c;return '<button type="button" class="item'+(on?' on':'')+'" data-pick="'+esc(og.name)+'" data-item="'+esc(c)+'"'+(on?' style="background:'+color(og.name)+'"':'')+'>'+esc(c).replace(/\//g,'/<wbr>')+'</button>';}).join('')+'</div>':'')+
   '<input id="f-memo" class="field" type="text" placeholder="메모 (선택)" value="'+esc(S.memo)+'" aria-label="메모">'+
   '<div class="keypad" role="group" aria-label="금액 키패드">'+['1','2','3','4','5','6','7','8','9','.','0','del'].map(k=>'<button type="button" class="key" data-key="'+k+'"'+(k==='del'?' aria-label="지우기"':'')+'>'+(k==='del'?'⌫':k)+'</button>').join('')+'</div>'+
   '<button type="button" class="save" id="b-save"'+(ok?'':' disabled')+'>'+(ok?esc(S.c)+' '+money(cents)+' 저장':'금액과 항목을 골라 주세요')+'</button>'+
@@ -366,8 +369,8 @@ function vHistory(){
 }
 function openEdit(id){
   const e=findEntry(id); if(!e)return;
-  const gOpts=S.groups.map(g=>'<option'+(g.name===e.g?' selected':'')+'>'+esc(g.name)+'</option>').join('');
-  const iOpts=g=>{const gr=S.groups.find(x=>x.name===g);const items=gr?gr.items.slice():[];if(g===e.g&&!items.includes(e.c))items.push(e.c);return items.map(c=>'<option'+(c===e.c?' selected':'')+'>'+esc(c)+'</option>').join('');};
+  const gOpts=S.groups.filter(g=>!g.hidden||g.name===e.g).map(g=>'<option'+(g.name===e.g?' selected':'')+'>'+esc(g.name)+'</option>').join('');
+  const iOpts=g=>{const gr=S.groups.find(x=>x.name===g);const items=gr?gr.items.filter(c=>!isHiddenItem(gr,c)||(g===e.g&&c===e.c)):[];if(g===e.g&&!items.includes(e.c))items.push(e.c);return items.map(c=>'<option'+(c===e.c?' selected':'')+'>'+esc(c)+'</option>').join('');};
   const L=document.getElementById('layer');
   L.innerHTML='<div class="scrim" id="scrim"><form class="sheet" id="editform" aria-label="내역 고치기">'+
     '<h2>내역 고치기</h2>'+
@@ -491,9 +494,9 @@ function vSettings(){
     (S.pending?pendingHtml():'')+'</div>'+
   '<div class="card"><h2>엑셀로 내보내기 (백업)</h2><p class="note" style="margin:0">모든 기록은 이 휴대폰 안에만 있어요. 휴대폰을 바꾸거나 잃어버려도 괜찮도록 한 달에 한 번은 내보내서 "파일"이나 이메일에 저장해 두세요. 새 휴대폰에서는 이 파일을 불러오면 건별 내역까지 그대로 돌아와요.</p>'+
     '<p class="note" style="margin:0">마지막 백업: '+(S.lastBackup?esc(S.lastBackup.slice(0,10)):'아직 없음')+'</p><button type="button" class="btn" id="b-export">엑셀 파일 만들기</button></div>'+
-  '<div class="card"><h2>분류·항목 관리</h2><p class="note" style="margin:0">분류나 항목 이름을 고치면 지난 기록도 같이 바뀌어요. 기록이 없는 분류와 항목만 지울 수 있어요.</p>'+
+  '<div class="card"><h2>분류·항목 관리</h2><p class="note" style="margin:0">분류나 항목 이름을 고치면 지난 기록도 같이 바뀌어요. 기록이 없으면 ×로 지울 수 있고, 기록이 있으면 "숨기기"로 입력 화면에서만 뺄 수 있어요. 숨겨도 지난 기록은 내역·연간표·분석에 그대로 보여요.</p>'+
     S.groups.map((g,gi)=>{const gUsed=g.items.some(c=>u[key(g.name,c)]||impKeys.has(key(g.name,c)));return '<div class="grp">'+groupHead(g,gi,gUsed)+
-      g.items.map((c,ci)=>{const used=u[key(g.name,c)]||impKeys.has(key(g.name,c));return '<div class="itemrow"><input class="field" id="it-'+gi+'-'+ci+'" data-ren="'+gi+'" data-ci="'+ci+'" value="'+esc(c)+'" aria-label="'+esc(g.name)+' 항목 이름">'+(used?'':'<button type="button" class="iconbtn" data-del="'+gi+'" data-ci="'+ci+'" aria-label="'+esc(c)+' 지우기">×</button>')+'</div>';}).join('')+
+      g.items.map((c,ci)=>{const used=u[key(g.name,c)]||impKeys.has(key(g.name,c));return '<div class="itemrow'+(g.hidden||isHiddenItem(g,c)?' hid':'')+'"><input class="field" id="it-'+gi+'-'+ci+'" data-ren="'+gi+'" data-ci="'+ci+'" value="'+esc(c)+'" aria-label="'+esc(g.name)+' 항목 이름">'+(used?'<button type="button" class="btn hidebtn" data-ihide="'+gi+'" data-ci="'+ci+'">'+(isHiddenItem(g,c)?'보이기':'숨기기')+'</button>':'<button type="button" class="iconbtn" data-del="'+gi+'" data-ci="'+ci+'" aria-label="'+esc(c)+' 지우기">×</button>')+'</div>';}).join('')+
       '<div class="itemrow"><input class="field" id="add-'+gi+'" placeholder="+ 새 항목" aria-label="'+esc(g.name)+'에 새 항목"><button type="button" class="btn" data-add="'+gi+'">추가</button></div></div>';}).join('')+'<div class="grp"><h3>새 분류 만들기</h3><div class="itemrow"><input class="field" id="gadd" placeholder="+ 새 분류 이름" aria-label="새 분류 이름"><button type="button" class="btn" data-gadd="1">추가</button></div></div>'+
   '</div>'+
   '<p class="note">홈 화면에 추가하기: 사파리에서 이 페이지를 열고 아래 공유 버튼 → "홈 화면에 추가"를 누르세요. 꼭 홈 화면 아이콘으로 열어서 쓰세요. 사파리 탭으로만 쓰면 오래 안 열었을 때 기록이 지워질 수 있어요.</p>'+
@@ -567,7 +570,7 @@ async function handleFile(file){
     const buf=await file.arrayBuffer();const wb=XLSX.read(buf,{type:'array'});
     const p=parseWorkbook(wb);const ys=Object.keys(p.years);
     if(!ys.length){toast('연도 시트(예: 2025년)와 1월~12월 제목 줄을 찾지 못했어요.');return;}
-    const groups=mergeStructs(p.structs);
+    const groups=mergeStructs(p.structs);carryFlags(groups,wb);
     // keep items that have app entries but are not in the file
     const u=usage();for(const k in u){const [g,c]=k.split('|');let gr=groups.find(x=>x.name===g);if(!gr){gr={name:g,items:[]};groups.push(gr);}if(!gr.items.includes(c))gr.items.push(c);}
     const fileKeys=new Set();groups.forEach(g=>g.items.forEach(c=>fileKeys.add(key(g.name,c))));
@@ -622,6 +625,8 @@ async function doExport(){
   const ent=allEntries().sort((a,b)=>a.d<b.d?-1:1).map(e=>[e.d,e.g,e.c,e.a/100,e.m||'']);
   const ws2=XLSX.utils.aoa_to_sheet([['날짜','분류','항목','금액','메모'],...ent]);ws2['!cols']=[{wch:12},{wch:12},{wch:20},{wch:12},{wch:24}];
   XLSX.utils.book_append_sheet(wb,ws2,'내역');
+  const hidRows=[];S.groups.forEach(g=>{if(g.hidden)hidRows.push([g.name,'']);(g.hiddenItems||[]).forEach(c=>hidRows.push([g.name,c]));});
+  if(hidRows.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['분류','항목 (비어 있으면 분류 전체)'],...hidRows]),'숨김');
   const data=XLSX.write(wb,{type:'array',bookType:'xlsx'});
   const name='가계부_'+todayStr()+'.xlsx';
   const blob=new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
@@ -640,6 +645,7 @@ function renameItem(gi,ci,name){
   const g=S.groups[gi];const old=g.items[ci];name=name.trim();
   if(!name||name===old)return render();
   if(g.items.includes(name)){toast('같은 이름이 이미 있어요');return render();}
+  if(g.hiddenItems)g.hiddenItems=g.hiddenItems.map(x=>x===old?name:x);
   g.items[ci]=name;writeConfig();
   for(const k in S.months){let ch=false;S.months[k]=S.months[k].map(e=>{if(e.g===g.name&&e.c===old){ch=true;return Object.assign({},e,{c:name});}return e;});if(ch)writeMonth(k);}
   for(const y in S.imports){const c=S.imports[y].cells||{};const ok=key(g.name,old);if(c[ok]){c[key(g.name,name)]=c[ok];delete c[ok];}}
@@ -650,12 +656,40 @@ function renameItem(gi,ci,name){
 
 function saveImport(y){persist();}
 
+
+/* ---------- hide / show (기록은 남기고 입력 화면에서만 숨김) ---------- */
+function isHiddenItem(g,c){return !!(g&&g.hiddenItems&&g.hiddenItems.includes(c));}
+function toggleGroupHidden(gi){
+  const g=S.groups[gi];if(!g)return;g.hidden=!g.hidden;
+  if(g.hidden){if(S.openGroup===g.name)S.openGroup=null;if(S.g===g.name){S.g=null;S.c=null;}}
+  writeConfig();render();
+  toast(g.hidden?g.name+' 분류를 입력 화면에서 숨겼어요. 지난 기록은 그대로 보여요.':g.name+' 분류를 다시 보이게 했어요');
+}
+function toggleItemHidden(gi,ci){
+  const g=S.groups[gi];if(!g)return;const c=g.items[ci];g.hiddenItems=g.hiddenItems||[];
+  const was=g.hiddenItems.includes(c);
+  g.hiddenItems=was?g.hiddenItems.filter(x=>x!==c):g.hiddenItems.concat([c]);
+  if(!g.hiddenItems.length)delete g.hiddenItems;
+  if(!was&&S.g===g.name&&S.c===c){S.g=null;S.c=null;}
+  writeConfig();render();
+  toast(was?c+' 항목을 다시 보이게 했어요':c+' 항목을 입력 화면에서 숨겼어요. 지난 기록은 그대로 보여요.');
+}
+function carryFlags(groups,wb){
+  for(const g of groups){const o=S.groups.find(x=>x.name===g.name);if(!o)continue;
+    if(o.color)g.color=o.color;if(o.hidden)g.hidden=true;if(o.hiddenItems)g.hiddenItems=o.hiddenItems.slice();}
+  const sn=wb&&wb.SheetNames.find(n=>n.trim()==='숨김');if(!sn)return;
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});
+  for(let r=1;r<rows.length;r++){const row=rows[r]||[];const gn=txt(row[0]),it=txt(row[1]);if(!gn)continue;
+    const g=groups.find(x=>x.name===gn);if(!g)continue;
+    if(!it)g.hidden=true;else{g.hiddenItems=g.hiddenItems||[];if(!g.hiddenItems.includes(it))g.hiddenItems.push(it);}}
+}
+
 /* ---------- category (분류) management ---------- */
 function groupHead(g,gi,used){
   const armed=S.gdelArm===gi;
-  return '<div class="itemrow"><span aria-hidden="true" style="width:12px;height:12px;border-radius:6px;flex:0 0 auto;background:'+color(g.name)+'"></span>'+
+  return '<div class="itemrow'+(g.hidden?' hid':'')+'"><span aria-hidden="true" style="width:12px;height:12px;border-radius:6px;flex:0 0 auto;background:'+color(g.name)+'"></span>'+
     '<input class="field" style="font-weight:700" id="gn-'+gi+'" data-gren="'+gi+'" value="'+esc(g.name)+'" aria-label="분류 이름">'+
-    (used?'':'<button type="button" class="'+(armed?'btn danger':'iconbtn')+'" data-gdel="'+gi+'" aria-label="'+esc(g.name)+' 분류 지우기">'+(armed?'지우기':'×')+'</button>')+'</div>';
+    (used?'<button type="button" class="btn hidebtn" data-ghide="'+gi+'">'+(g.hidden?'보이기':'숨기기')+'</button>':'<button type="button" class="'+(armed?'btn danger':'iconbtn')+'" data-gdel="'+gi+'" aria-label="'+esc(g.name)+' 분류 지우기">'+(armed?'지우기':'×')+'</button>')+'</div>';
 }
 function renameGroup(gi,name){
   const g=S.groups[gi];if(!g)return;const old=g.name;name=name.trim();
@@ -714,10 +748,12 @@ document.addEventListener('click',ev=>{
   if(b.id==='b-export'){doExport();return;}
   if(b.id==='b-import'){commitImport();return;}
   if(b.id==='b-cancel'){S.pending=null;render();return;}
+  if(d.ghide!=null){toggleGroupHidden(+d.ghide);return;}
+  if(d.ihide!=null){toggleItemHidden(+d.ihide,+d.ci);return;}
   if(d.gadd){addGroup(document.getElementById('gadd').value);return;}
   if(d.gdel!=null){const gi=+d.gdel;if(S.gdelArm===gi){deleteGroup(gi);}else{S.gdelArm=gi;render();toast('한 번 더 누르면 '+S.groups[gi].name+' 분류를 지워요');clearTimeout(S.gdelT);S.gdelT=setTimeout(()=>{S.gdelArm=null;if(S.tab==='settings')render();},4000);}return;}
   if(d.add!=null){const inp=document.getElementById('add-'+d.add);const v=inp.value.trim();const g=S.groups[+d.add];if(!v)return;if(g.items.includes(v)){toast('같은 이름이 이미 있어요');return;}g.items.push(v);writeConfig();render();toast(v+' 항목을 추가했어요');return;}
-  if(d.del!=null){const g=S.groups[+d.del];const c=g.items[+d.ci];g.items.splice(+d.ci,1);writeConfig();render();toast(c+' 항목을 지웠어요');return;}
+  if(d.del!=null){const g=S.groups[+d.del];const c=g.items[+d.ci];g.items.splice(+d.ci,1);if(g.hiddenItems)g.hiddenItems=g.hiddenItems.filter(x=>x!==c);writeConfig();render();toast(c+' 항목을 지웠어요');return;}
 });
 document.addEventListener('input',ev=>{
   const t=ev.target;
