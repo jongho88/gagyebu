@@ -175,7 +175,7 @@ section[aria-label="지출 입력"]{gap:10px}
 (function(){
 'use strict';
 /* ---------- defaults ---------- */
-const APP_VERSION='1.4 · 2026.11.27';
+const APP_VERSION='1.5 · 2026.11.27';
 const DEFAULT_GROUPS = [
   {name:'HOME', items:['Mortgage','Westgate II Maint.','Home Insurance','Home Supplies','Home Improv.']},
   {name:'AUTO', items:['Tesla','Supercharge','EZ Pass','Auto Ins.','Auto Parts/Gas','Car Wash','Honda Lease','Parking']},
@@ -541,9 +541,9 @@ function parseWorkbook(wb){
       const blank=!row.some(v=>v!=null&&String(v).trim()!=='');
       if(blank){prevBlank=true;continue;}
       if(/^total$/i.test(g)||/^total$/i.test(it)||/^desc\.?$/i.test(it)){prevBlank=false;continue;}
-      // a label in the group column starts a new group after a blank row or when written in capitals (HOME, AUTO…);
-      // otherwise (e.g. "Cash" right under OTHERS) the row stays in the current group
-      if(g&&(!cur||prevBlank||g===g.toUpperCase())){cur=struct.find(x=>x.name===g);if(!cur){cur={name:g,items:[]};struct.push(cur);}}
+      // a label in the group column starts a new group (Home, Auto, FOOD …),
+      // except a row whose label repeats its own item name (e.g. "Cash | Cash" under OTHERS), which stays in the current group
+      if(g&&(!cur||prevBlank||g===g.toUpperCase()||g.toLowerCase()!==it.toLowerCase())){cur=struct.find(x=>x.name===g);if(!cur){cur={name:g,items:[]};struct.push(cur);}}
       prevBlank=false;
       if(!it||!cur)continue;
       if(!cur.items.includes(it))cur.items.push(it);
