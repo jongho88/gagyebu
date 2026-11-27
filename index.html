@@ -289,6 +289,13 @@ function render(){
   el.innerHTML=(S.offline?'<div class="banner">이 브라우저에서는 저장이 막혀 있어요. 사파리의 개인정보 보호 브라우징을 끄고 다시 열어 주세요.</div>':'')+
     (nag?'<button type="button" class="banner" data-tab="settings" style="border:none;text-align:left;width:100%;margin-bottom:12px">'+(days===null?'아직 백업한 적이 없어요.':'마지막 백업이 '+days+'일 전이에요.')+' 설정에서 엑셀로 내보내 두세요 ›</button>':'')+fn();
   if(keep){const k=document.getElementById(keep);if(k&&k.tagName==='INPUT'){k.focus();try{const L=k.value.length;k.setSelectionRange(L,L);}catch(e){}}}
+  // 연간표: on opening (or switching year) start at the current month when it is this year
+  if(S.tab==='table'&&(!sameTab||render.lastTy!==S.ty)){
+    const wrap=el.querySelector('.tablewrap');
+    if(wrap){const cm=now.getMonth()+1;const ths=wrap.querySelectorAll('thead th');
+      if(S.ty===now.getFullYear()&&ths[cm]){wrap.scrollLeft=Math.max(0,ths[cm].offsetLeft-ths[0].offsetWidth);}else{wrap.scrollLeft=0;}}
+  }
+  render.lastTy=S.ty;
   // keep sideways-scrolled chip rows where they were, and bring the chosen chip into view
   el.querySelectorAll('.chips').forEach((c,i)=>{
     if(chipScroll[i]!=null)c.scrollLeft=chipScroll[i];
