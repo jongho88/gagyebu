@@ -173,7 +173,7 @@ section[aria-label="지출 입력"]{gap:10px}
 (function(){
 'use strict';
 /* ---------- defaults ---------- */
-const APP_VERSION='1.0 · 2026.11.27';
+const APP_VERSION='1.1 · 2026.11.27';
 const DEFAULT_GROUPS = [
   {name:'HOME', items:['Mortgage','Westgate II Maint.','Home Insurance','Home Supplies','Home Improv.']},
   {name:'AUTO', items:['Tesla','Supercharge','EZ Pass','Auto Ins.','Auto Parts/Gas','Car Wash','Honda Lease','Parking']},
@@ -288,7 +288,7 @@ function render(){
   const hasData=Object.keys(S.months).length||Object.keys(S.imports).length;
   const nag=!S.offline&&hasData&&(days===null||days>=30)&&S.tab==='input';
   el.innerHTML=(S.offline?'<div class="banner">이 브라우저에서는 저장이 막혀 있어요. 사파리의 개인정보 보호 브라우징을 끄고 다시 열어 주세요.</div>':'')+
-    (nag?'<button type="button" class="banner" data-tab="settings" style="border:none;text-align:left;width:100%;margin-bottom:12px">'+(days===null?'아직 백업한 적이 없어요.':'마지막 백업이 '+days+'일 전이에요.')+' 설정에서 엑셀로 내보내 두세요 ›</button>':'')+fn();
+    (nag?'<button type="button" class="banner" data-tab="settings" style="border:none;text-align:left;width:100%;margin-bottom:12px">'+(days===null?'아직 백업한 적이 없어요.':'마지막 백업이 '+days+'일 전이에요.')+' 설정에서 백업해 두세요 ›</button>':'')+fn();
   if(keep){const k=document.getElementById(keep);if(k&&k.tagName==='INPUT'){k.focus();try{const L=k.value.length;k.setSelectionRange(L,L);}catch(e){}}}
   // 연간표: on opening (or switching year) start at the current month when it is this year
   if(S.tab==='table'&&(!sameTab||render.lastTy!==S.ty)){
@@ -500,8 +500,8 @@ function vSettings(){
     (iy.length?'<p class="note" style="margin:0">불러온 연도: '+iy.join(', ')+'</p>':'')+
     '<label class="btn primary row" style="justify-content:center" for="f-file">엑셀 파일 고르기</label><input id="f-file" type="file" accept=".xlsx,.xls,.xlsm" hidden>'+
     (S.pending?pendingHtml():'')+'</div>'+
-  '<div class="card"><h2>엑셀로 내보내기 (백업)</h2><p class="note" style="margin:0">모든 기록은 이 휴대폰 안에만 있어요. 휴대폰을 바꾸거나 잃어버려도 괜찮도록 한 달에 한 번은 내보내서 "파일"이나 이메일에 저장해 두세요. 새 휴대폰에서는 이 파일을 불러오면 건별 내역까지 그대로 돌아와요.</p>'+
-    '<p class="note" style="margin:0">마지막 백업: '+(S.lastBackup?esc(S.lastBackup.slice(0,10)):'아직 없음')+'</p><button type="button" class="btn" id="b-export">엑셀 파일 만들기</button></div>'+
+  '<div class="card"><h2>백업하기 (엑셀로 내보냄)</h2><p class="note" style="margin:0">모든 기록은 이 휴대폰 안에만 있어요. 휴대폰을 바꾸거나 잃어버려도 괜찮도록 한 달에 한 번은 내보내서 "파일"이나 이메일에 저장해 두세요. 새 휴대폰에서는 이 파일을 불러오면 건별 내역까지 그대로 돌아와요.</p>'+
+    '<p class="note" style="margin:0">마지막 백업: '+(S.lastBackup?esc(S.lastBackup.slice(0,10)):'아직 없음')+'</p><button type="button" class="btn" id="b-export">백업하기</button></div>'+
   '<div class="card"><h2>분류·항목 관리</h2><p class="note" style="margin:0">분류나 항목 이름을 고치면 지난 기록도 같이 바뀌어요. 기록이 없으면 ×로 지울 수 있고, 기록이 있으면 "숨기기"로 입력 화면에서만 뺄 수 있어요. 숨겨도 지난 기록은 내역·연간표·분석에 그대로 보여요.</p>'+
     S.groups.map((g,gi)=>{const gUsed=g.items.some(c=>u[key(g.name,c)]||impKeys.has(key(g.name,c)));return '<div class="grp">'+groupHead(g,gi,gUsed)+
       g.items.map((c,ci)=>{const used=u[key(g.name,c)]||impKeys.has(key(g.name,c));return '<div class="itemrow'+(g.hidden||isHiddenItem(g,c)?' hid':'')+'"><input class="field" id="it-'+gi+'-'+ci+'" data-ren="'+gi+'" data-ci="'+ci+'" value="'+esc(c)+'" aria-label="'+esc(g.name)+' 항목 이름">'+(used?'<button type="button" class="btn hidebtn" data-ihide="'+gi+'" data-ci="'+ci+'">'+(isHiddenItem(g,c)?'보이기':'숨기기')+'</button>':'<button type="button" class="iconbtn" data-del="'+gi+'" data-ci="'+ci+'" aria-label="'+esc(c)+' 지우기">×</button>')+'</div>';}).join('')+
