@@ -253,7 +253,7 @@ function addEntry(e){const k=e.d.slice(0,7);S.months[k]=(S.months[k]||[]).concat
 function removeEntry(id){for(const k in S.months){const i=S.months[k].findIndex(x=>x.id===id);if(i>=0){S.months[k]=S.months[k].filter(x=>x.id!==id);writeMonth(k);return;}}}
 function findEntry(id){for(const k in S.months){const e=S.months[k].find(x=>x.id===id);if(e)return e;}return null;}
 /* ---------- version & storage keys ---------- */
-const APP_VERSION='2.0.3 미리보기 · 2026.11.27';
+const APP_VERSION='2.0.4 미리보기 · 2026.11.27';
 const STORE='gagyebu_v2';          // v2's own data
 const LEGACY='gagyebu_v1';         // v1 data: read only, never written by v2
 const PREVIEW=/\/v2(\/|$)/.test(location.pathname);
@@ -348,7 +348,7 @@ function render(){
   const days=S.lastBackup?Math.floor((Date.now()-Date.parse(S.lastBackup))/864e5):null;
   const hasData=Object.keys(S.months).length||Object.keys(S.imports).length;
   const nag=!S.offline&&!PREVIEW&&hasData&&(days===null||days>=30)&&S.tab==='input';
-  el.innerHTML=(PREVIEW?'<button type="button" class="banner preview" data-tab="settings">미리보기예요. 여기서 입력하거나 고친 건 v1에는 반영되지 않아요 ›</button>':'')+
+  el.innerHTML=
     (S.offline?'<div class="banner">이 브라우저에서는 저장이 막혀 있어요. 사파리의 개인정보 보호 브라우징을 끄고 다시 열어 주세요.</div>':'')+
     (nag?'<button type="button" class="banner" data-tab="settings">'+(days===null?'아직 백업한 적이 없어요.':'마지막 백업이 '+days+'일 전이에요.')+' 설정에서 백업해 두세요 ›</button>':'')+fn();
   if(keep){const k=document.getElementById(keep);if(k&&k.tagName==='INPUT'){k.focus();try{const L=k.value.length;k.setSelectionRange(L,L);}catch(e){}}}
