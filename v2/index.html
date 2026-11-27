@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="가계부 v2">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#E9EEF5">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
@@ -253,7 +254,7 @@ function addEntry(e){const k=e.d.slice(0,7);S.months[k]=(S.months[k]||[]).concat
 function removeEntry(id){for(const k in S.months){const i=S.months[k].findIndex(x=>x.id===id);if(i>=0){S.months[k]=S.months[k].filter(x=>x.id!==id);writeMonth(k);return;}}}
 function findEntry(id){for(const k in S.months){const e=S.months[k].find(x=>x.id===id);if(e)return e;}return null;}
 /* ---------- version & storage keys ---------- */
-const APP_VERSION='2.0.6 미리보기 · 2026.11.27';
+const APP_VERSION='2.1 미리보기 · 2026.11.27';
 const STORE='gagyebu_v2';          // v2's own data
 const LEGACY='gagyebu_v1';         // v1 data: read only, never written by v2
 const PREVIEW=/\/v2(\/|$)/.test(location.pathname);
@@ -1017,6 +1018,8 @@ function wood(at,freq,vol){
 }
 
 initDb();
+// keep the app on the phone so it opens without internet; updates still arrive whenever it is online
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 })();
 </script>
 </body>
