@@ -254,7 +254,7 @@ function addEntry(e){const k=e.d.slice(0,7);S.months[k]=(S.months[k]||[]).concat
 function removeEntry(id){for(const k in S.months){const i=S.months[k].findIndex(x=>x.id===id);if(i>=0){S.months[k]=S.months[k].filter(x=>x.id!==id);writeMonth(k);return;}}}
 function findEntry(id){for(const k in S.months){const e=S.months[k].find(x=>x.id===id);if(e)return e;}return null;}
 /* ---------- version & storage keys ---------- */
-const APP_VERSION='2.1 미리보기 · 2026.11.27';
+const APP_VERSION='2.1.1 미리보기 · 2026.11.27';
 const STORE='gagyebu_v2';          // v2's own data
 const LEGACY='gagyebu_v1';         // v1 data: read only, never written by v2
 const PREVIEW=/\/v2(\/|$)/.test(location.pathname);
@@ -392,14 +392,14 @@ function vInput(){
   (og?'<div class="panel" style="background:'+tint+';border:2px solid '+edge+';border-radius:'+(firstOn?'0 16px 16px 16px':'16px')+'"><div class="tiles">'+og.items.filter(c=>!isHiddenItem(og,c)).map(c=>{const on=S.g===og.name&&S.c===c;return '<button type="button" class="tile'+(on?' on':'')+'" data-pick="'+esc(og.name)+'" data-item="'+esc(c)+'" title="'+esc(c)+'" style="font-size:'+fitSize(c)+'px"><span class="tl">'+esc(c).replace(/\//g,'/&#8203;')+'</span></button>';}).join('')+'</div></div>':'<p class="note">입력할 분류가 없어요. 설정에서 분류를 추가하거나 다시 보이게 해 주세요.</p>')+'</div>'+
   '<input id="f-memo" class="field" type="text" placeholder="메모 (선택)" value="'+esc(S.memo)+'" aria-label="메모">'+
   '<div class="keypad" role="group" aria-label="금액 키패드">'+['1','2','3','4','5','6','7','8','9','.','0','del'].map(k=>'<button type="button" class="key num'+(k==='.'||k==='del'?' fn':'')+'" data-key="'+k+'"'+(k==='del'?' aria-label="지우기"':'')+'>'+(k==='del'?'⌫':k)+'</button>').join('')+'</div>'+
-  '<button type="button" class="save '+(ok?'ready':'idle')+'" id="b-save">'+(ok?esc(S.c)+' '+money(cents)+' 저장':'금액과 항목을 골라 주세요')+'</button>'+
+  '<button type="button" class="save '+(ok?'ready':'idle')+'" id="b-save">'+(ok?esc(S.c)+' '+money(cents)+' 저장':'항목과 금액을 입력하세요')+'</button>'+
   '</section>';
 }
 function updateAmount(){
   const v=document.getElementById('amt-v'),b=document.getElementById('b-save');
   if(!v||!b){render();return;}
   const cents=parseAmt(S.amt);v.textContent=money(cents);v.classList.toggle('zero',!cents);
-  const ok=cents>0&&S.g&&S.c;b.className='save '+(ok?'ready':'idle');b.textContent=ok?S.c+' '+money(cents)+' 저장':'금액과 항목을 골라 주세요';
+  const ok=cents>0&&S.g&&S.c;b.className='save '+(ok?'ready':'idle');b.textContent=ok?S.c+' '+money(cents)+' 저장':'항목과 금액을 입력하세요';
 }
 
 /* ---------- 내역 ---------- */
