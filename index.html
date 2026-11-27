@@ -173,7 +173,7 @@ section[aria-label="지출 입력"]{gap:10px}
 (function(){
 'use strict';
 /* ---------- defaults ---------- */
-const APP_VERSION='1.2 · 2026.11.27';
+const APP_VERSION='1.3 · 2026.11.27';
 const DEFAULT_GROUPS = [
   {name:'HOME', items:['Mortgage','Westgate II Maint.','Home Insurance','Home Supplies','Home Improv.']},
   {name:'AUTO', items:['Tesla','Supercharge','EZ Pass','Auto Ins.','Auto Parts/Gas','Car Wash','Honda Lease','Parking']},
@@ -252,7 +252,7 @@ function initDb(){
     localStorage.setItem(STORE+'_probe','1');localStorage.removeItem(STORE+'_probe');
   }catch(e){S.offline=true;}
   try{ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist(); }catch(e){}
-  S.ready=true;S.cfgLoaded=true;runMerge();render();
+  S.ready=true;S.cfgLoaded=true;render();
 }
 function persist(){
   try{ localStorage.setItem(STORE,JSON.stringify({v:1,groups:S.groups,months:S.months,imports:S.imports,lastBackup:S.lastBackup})); }
@@ -578,15 +578,15 @@ async function handleFile(file){
     const buf=await file.arrayBuffer();const wb=XLSX.read(buf,{type:'array'});
     const p=parseWorkbook(wb);const ys=Object.keys(p.years);
     if(!ys.length){toast('연도 시트(예: 2025년)와 1월~12월 제목 줄을 찾지 못했어요.');return;}
-    const groups=mergeStructs(p.structs);carryFlags(groups,wb);
+    const groups=mergeStructs(p.structs);carryFlags(groups,wb);const fileGroups=JSON.parse(JSON.stringify(groups));
     // keep items that have app entries but are not in the file
     const u=usage();for(const k in u){const [g,c]=k.split('|');let gr=groups.find(x=>x.name===g);if(!gr){gr={name:g,items:[]};groups.push(gr);}if(!gr.items.includes(c))gr.items.push(c);}
-    const fileKeys=new Set();groups.forEach(g=>g.items.forEach(c=>fileKeys.add(key(g.name,c).toLowerCase())));
-    const dropped=[];S.groups.forEach(g=>g.items.forEach(c=>{if(!fileKeys.has(key(g.name,c).toLowerCase()))dropped.push(g.name+' · '+c);}));
+    const fileKeys=new Set();groups.forEach(g=>g.items.forEach(c=>fileKeys.add(key(g.name,c))));
+    const dropped=[];S.groups.forEach(g=>g.items.forEach(c=>{if(!fileKeys.has(key(g.name,c)))dropped.push(g.name+' · '+c);}));
     const overlaps=[];for(const y of ys){for(let m=1;m<=12;m++){const has=(S.months[mk(y,m)]||[]).length;const imp=Object.values(p.years[y].cells).some(v=>v[m]);if(has&&imp)overlaps.push({y:+y,m,on:false});}}
     let n=0;for(const y of ys)for(const k in p.years[y].cells)n+=Object.keys(p.years[y].cells[k]).length;
     for(const e of p.entries){const gr=groups.find(x=>x.name===e.g);if(gr&&!gr.items.includes(e.c))gr.items.push(e.c);else if(!gr)groups.push({name:e.g,items:[e.c]});}
-    S.pending={file:file.name,years:p.years,groups,dropped:dropped.filter(x=>!p.entries.some(e=>e.g+' · '+e.c===x)),overlaps,count:n,entries:p.entries};render();
+    S.pending={file:file.name,years:p.years,groups,fileGroups,dropped:dropped.filter(x=>!p.entries.some(e=>e.g+' · '+e.c===x)),overlaps,count:n,entries:p.entries};render();
   }catch(e){toast('파일을 읽지 못했어요. 엑셀(.xlsx) 파일이 맞는지 확인해 주세요.');}
 }
 function pendingHtml(){
@@ -598,12 +598,15 @@ function pendingHtml(){
   '<span>분류 '+P.groups.length+'개, 항목 '+items+'개로 맞출게요.</span>'+
   (P.entries&&P.entries.length?'<span>건별 내역 '+P.entries.length.toLocaleString()+'건도 찾았어요. 이미 있는 건은 빼고 넣어요.</span>':'')+
   (P.dropped.length?'<span class="note">파일에 없는 항목은 빠져요: '+P.dropped.map(esc).join(', ')+'</span>':'')+
-  (P.overlaps.length?'<div><span class="warn">아래 달은 앱에서 이미 입력한 내역이 있어요. 엑셀 값까지 넣으면 겹칠 수 있어요. 엑셀 값도 넣을 달만 고르세요.</span>'+
+  '<div style="display:flex;flex-direction:column;gap:4px"><label class="check" for="f-replace"><input type="checkbox" id="f-replace"'+(P.replace?' checked':'')+'>지금 앱의 기록을 모두 지우고 이 파일 내용으로 바꾸기 (백업 복원)</label>'+(P.replace?'<span class="warn">지금 앱에 있는 내역, 엑셀 합계, 분류와 항목이 모두 이 파일 내용으로 바뀌어요. 이 파일을 만든 뒤에 입력한 내역은 사라져요.</span>':'<span class="note">체크하지 않으면 지금 기록은 그대로 두고 파일 내용을 더해요.</span>')+'</div>'+
+  (P.overlaps.length&&!P.replace?'<div><span class="warn">아래 달은 앱에서 이미 입력한 내역이 있어요. 엑셀 값까지 넣으면 겹칠 수 있어요. 엑셀 값도 넣을 달만 고르세요.</span>'+
     P.overlaps.map((o,i)=>'<label class="check"><input type="checkbox" data-ov="'+i+'"'+(o.on?' checked':'')+'>'+o.y+'년 '+o.m+'월 엑셀 값도 넣기</label>').join('')+'</div>':'')+
   '<div class="row"><button type="button" class="btn" id="b-cancel">취소</button><button type="button" class="btn primary" id="b-import" style="flex:1">불러오기</button></div></div>';
 }
 async function commitImport(){
   const P=S.pending;if(!P)return;
+  if(P.replace){S.months={};S.imports={};P.overlaps=[];P.groups=P.fileGroups;
+    for(const e of P.entries||[]){let gr=P.groups.find(x=>x.name===e.g);if(!gr){gr={name:e.g,items:[]};P.groups.push(gr);}if(!gr.items.includes(e.c))gr.items.push(e.c);}}
   const skip=new Set(P.overlaps.filter(o=>!o.on).map(o=>o.y+'-'+o.m));
   for(const y in P.years){const cells=P.years[y].cells;for(const k in cells)for(const m in cells[k])if(skip.has(y+'-'+m))delete cells[k][m];
     S.imports[y]={cells,at:new Date().toISOString()};}
@@ -613,7 +616,7 @@ async function commitImport(){
     const have=new Set(allEntries().map(sig));
     for(const e of P.entries){if(have.has(sig(e)))continue;have.add(sig(e));const k=e.d.slice(0,7);S.months[k]=(S.months[k]||[]).concat([e]);added++;}
   }
-  S.groups=P.groups;runMerge(true);persist();
+  S.groups=P.groups;persist();
   S.pending=null;render();toast(added?'불러왔어요. 건별 내역 '+added+'건도 넣었어요.':'불러왔어요. 연간표에서 확인해 보세요.');
 }
 
@@ -652,8 +655,7 @@ async function doExport(){
 function renameItem(gi,ci,name){
   const g=S.groups[gi];const old=g.items[ci];name=name.trim();
   if(!name||name===old)return render();
-  const oi=g.items.findIndex((x,i)=>i!==ci&&normName(x)===normName(name));
-  if(oi>=0){const other=g.items[oi];render();toast(other+' 항목과 합칠까요?','합치기',()=>{const fin=betterName(other,name,false);renameRecords(g.name,old,g.name,fin);renameRecords(g.name,other,g.name,fin);g.items[oi]=fin;g.items[ci]=fin;runMerge(true);writeConfig();render();toast(fin+' 하나로 합쳤어요');});return;}
+  if(g.items.includes(name)){toast('같은 이름이 이미 있어요');return render();}
   if(g.hiddenItems)g.hiddenItems=g.hiddenItems.map(x=>x===old?name:x);
   g.items[ci]=name;writeConfig();
   for(const k in S.months){let ch=false;S.months[k]=S.months[k].map(e=>{if(e.g===g.name&&e.c===old){ch=true;return Object.assign({},e,{c:name});}return e;});if(ch)writeMonth(k);}
@@ -693,75 +695,6 @@ function carryFlags(groups,wb){
     if(!it)g.hidden=true;else{g.hiddenItems=g.hiddenItems||[];if(!g.hiddenItems.includes(it))g.hiddenItems.push(it);}}
 }
 
-
-/* ---------- merge names that differ only in upper/lower case ---------- */
-function normName(s){return String(s==null?'':s).trim().toLowerCase();}
-function isCaps(x){return x===x.toUpperCase()&&x!==x.toLowerCase();}
-function betterName(a,b,isGroup){
-  if(isGroup)return (isCaps(b)&&!isCaps(a))?b:a;
-  return (a===a.toLowerCase()&&b!==b.toLowerCase())?b:a;
-}
-function dedupeGroups(list){
-  const out=[],msgs=[];
-  for(const g of list){
-    const col=g.color||GROUP_COLORS[g.name];
-    let t=out.find(x=>normName(x.name)===normName(g.name));
-    if(!t){t={name:g.name,items:[],_v:new Set([g.name]),_hid:new Set(),_all:!!g.hidden,_col:{}};out.push(t);}
-    else{t._v.add(g.name);t.name=betterName(t.name,g.name,true);t._all=t._all&&!!g.hidden;}
-    if(col&&!t._col[g.name])t._col[g.name]=col;
-    for(const c of g.items){
-      const i=t.items.findIndex(x=>normName(x)===normName(c));
-      if(i<0)t.items.push(c);
-      else if(t.items[i]!==c){msgs.push(t.name+' '+t.items[i]+'·'+c);t.items[i]=betterName(t.items[i],c,false);}
-      if(g.hiddenItems&&g.hiddenItems.includes(c))t._hid.add(normName(c));
-    }
-  }
-  for(const t of out){
-    if(t._v.size>1)msgs.unshift([...t._v].join('·'));
-    const col=t._col[t.name]||Object.values(t._col)[0];if(col)t.color=col;
-    if(t._all)t.hidden=true;
-    const hi=t.items.filter(c=>t._hid.has(normName(c)));if(hi.length)t.hiddenItems=hi;
-    delete t._v;delete t._hid;delete t._all;delete t._col;
-  }
-  return {groups:out,msgs};
-}
-function remapRecords(groups){
-  const months=new Set(),years=new Set();
-  const find=(g,c)=>{const G=groups.find(x=>normName(x.name)===normName(g));if(!G)return null;
-    let I=G.items.find(x=>normName(x)===normName(c));if(I===undefined){G.items.push(c);I=c;}return [G.name,I];};
-  for(const k in S.months){let ch=false;
-    S.months[k]=S.months[k].map(e=>{const f=find(e.g,e.c);if(f&&(f[0]!==e.g||f[1]!==e.c)){ch=true;return Object.assign({},e,{g:f[0],c:f[1]});}return e;});
-    if(ch)months.add(k);}
-  for(const y in S.imports){const c=(S.imports[y]&&S.imports[y].cells)||{};const nc={};let ch=false;
-    for(const k in c){const [g,it]=k.split('|');const f=find(g,it);const nk=f?key(f[0],f[1]):k;if(nk!==k)ch=true;
-      const dst=nc[nk]=nc[nk]||{};for(const m in c[k])dst[m]=(dst[m]||0)+c[k][m];}
-    if(ch){S.imports[y].cells=nc;years.add(y);}}
-  return {months,years};
-}
-function mergeDupes(){
-  const d=dedupeGroups(S.groups);const r=remapRecords(d.groups);
-  const changed=d.msgs.length>0||r.months.size>0||r.years.size>0||d.groups.length!==S.groups.length;
-  S.groups=d.groups;
-  const fix=n=>{const G=S.groups.find(x=>normName(x.name)===normName(n));return G?G.name:n;};
-  if(S.g){S.g=fix(S.g);const G=S.groups.find(x=>x.name===S.g);if(G&&S.c)S.c=G.items.find(x=>normName(x)===normName(S.c))||S.c;}
-  if(S.openGroup)S.openGroup=fix(S.openGroup);if(S.hg)S.hg=fix(S.hg);
-  return {changed,msgs:[...new Set(d.msgs)],months:r.months,years:r.years};
-}
-function runMerge(quiet){
-  const r=mergeDupes();if(!r.changed)return false;
-  writeConfig();r.months.forEach(k=>writeMonth(k));r.years.forEach(y=>saveImport(y));render();
-  if(r.msgs.length&&!quiet)setTimeout(()=>toast(r.msgs.join(', ')+' → 하나로 합쳤어요'),400);
-  return true;
-}
-function renameRecords(oldG,oldI,newG,newI){
-  for(const k in S.months){let ch=false;
-    S.months[k]=S.months[k].map(e=>{if(e.g===oldG&&(oldI==null||e.c===oldI)){ch=true;return Object.assign({},e,{g:newG,c:oldI==null?e.c:newI});}return e;});
-    if(ch)writeMonth(k);}
-  for(const y in S.imports){const c=(S.imports[y]&&S.imports[y].cells)||{};let ch=false;
-    for(const k of Object.keys(c)){const [g,it]=k.split('|');if(g===oldG&&(oldI==null||it===oldI)){const nk=key(newG,oldI==null?it:newI);const dst=c[nk]=c[nk]||{};for(const m in c[k])dst[m]=(dst[m]||0)+c[k][m];delete c[k];ch=true;}}
-    if(ch)saveImport(y);}
-}
-
 /* ---------- category (분류) management ---------- */
 function groupHead(g,gi,used){
   const armed=S.gdelArm===gi;
@@ -772,8 +705,7 @@ function groupHead(g,gi,used){
 function renameGroup(gi,name){
   const g=S.groups[gi];if(!g)return;const old=g.name;name=name.trim();
   if(!name||name===old)return render();
-  const og2=S.groups.find((x,i)=>i!==gi&&normName(x.name)===normName(name));
-  if(og2){render();toast(og2.name+' 분류와 합칠까요?','합치기',()=>{const on=og2.name;const fin=betterName(on,name,true);if(!og2.color)og2.color=color(on);renameRecords(old,null,fin,null);renameRecords(on,null,fin,null);og2.name=fin;g.name=fin;runMerge(true);writeConfig();render();toast(fin+' 하나로 합쳤어요');});return;}
+  if(S.groups.some(x=>x.name===name)){toast('같은 이름의 분류가 이미 있어요');return render();}
   if(!g.color)g.color=color(old);
   g.name=name;
   for(const k in S.months){let ch=false;S.months[k]=S.months[k].map(e=>{if(e.g===old){ch=true;return Object.assign({},e,{g:name});}return e;});if(ch)writeMonth(k);}
@@ -785,7 +717,7 @@ function renameGroup(gi,name){
 }
 function addGroup(name){
   name=(name||'').trim();if(!name)return;
-  if(S.groups.some(x=>normName(x.name)===normName(name))){toast('같은 이름의 분류가 이미 있어요');return;}
+  if(S.groups.some(x=>x.name===name)){toast('같은 이름의 분류가 이미 있어요');return;}
   const used=new Set(S.groups.map(x=>color(x.name)));
   const pick=SPARE_COLORS.find(c=>!used.has(c))||SPARE_COLORS[S.groups.length%SPARE_COLORS.length];
   S.groups.push({name,items:[],color:pick});writeConfig();render();
@@ -831,7 +763,7 @@ document.addEventListener('click',ev=>{
   if(d.ihide!=null){toggleItemHidden(+d.ihide,+d.ci);return;}
   if(d.gadd){addGroup(document.getElementById('gadd').value);return;}
   if(d.gdel!=null){const gi=+d.gdel;if(S.gdelArm===gi){deleteGroup(gi);}else{S.gdelArm=gi;render();toast('한 번 더 누르면 '+S.groups[gi].name+' 분류를 지워요');clearTimeout(S.gdelT);S.gdelT=setTimeout(()=>{S.gdelArm=null;if(S.tab==='settings')render();},4000);}return;}
-  if(d.add!=null){const inp=document.getElementById('add-'+d.add);const v=inp.value.trim();const g=S.groups[+d.add];if(!v)return;if(g.items.some(x=>normName(x)===normName(v))){toast('같은 이름이 이미 있어요');return;}g.items.push(v);writeConfig();render();toast(v+' 항목을 추가했어요');return;}
+  if(d.add!=null){const inp=document.getElementById('add-'+d.add);const v=inp.value.trim();const g=S.groups[+d.add];if(!v)return;if(g.items.includes(v)){toast('같은 이름이 이미 있어요');return;}g.items.push(v);writeConfig();render();toast(v+' 항목을 추가했어요');return;}
   if(d.del!=null){const g=S.groups[+d.del];const c=g.items[+d.ci];g.items.splice(+d.ci,1);if(g.hiddenItems)g.hiddenItems=g.hiddenItems.filter(x=>x!==c);writeConfig();render();toast(c+' 항목을 지웠어요');return;}
 });
 document.addEventListener('input',ev=>{
@@ -846,6 +778,7 @@ document.addEventListener('change',ev=>{
   else if(t.id==='f-hg'){S.hg=t.value;render();}
   else if(t.id==='f-ty'){S.ty=+t.value;render();}
   else if(t.id==='f-file'&&t.files&&t.files[0]){handleFile(t.files[0]);t.value='';}
+  else if(t.id==='f-replace'){S.pending.replace=t.checked;render();}
   else if(t.dataset.ov!=null){S.pending.overlaps[+t.dataset.ov].on=t.checked;}
   else if(t.dataset.gren!=null){renameGroup(+t.dataset.gren,t.value);}
   else if(t.dataset.ren!=null){renameItem(+t.dataset.ren,+t.dataset.ci,t.value);}
