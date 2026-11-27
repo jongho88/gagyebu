@@ -64,7 +64,7 @@ h2{margin:0;font-size:16px;font-weight:600}
 .field{height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--key-edge);background:#fff;box-shadow:inset 0 2px 3px rgba(15,23,42,.06);width:100%;min-width:0;color:var(--ink)}
 /* header + brand */
 .top{display:flex;justify-content:space-between;align-items:center;min-height:42px;gap:8px}
-.brand{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:4px;white-space:nowrap;border:none;background:none;padding:0;margin:0;color:inherit;-webkit-tap-highlight-color:transparent}
 .brand .word{font-family:var(--f-logo);font-size:20px;line-height:1;display:inline-block;transform-origin:0 100%}
 @keyframes pushIn{0%{transform:translateX(-260px)}72%{transform:translateX(8px)}86%{transform:translateX(-3px)}100%{transform:translateX(0)}}
 @keyframes waddle{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-5deg)}}
@@ -253,7 +253,7 @@ function addEntry(e){const k=e.d.slice(0,7);S.months[k]=(S.months[k]||[]).concat
 function removeEntry(id){for(const k in S.months){const i=S.months[k].findIndex(x=>x.id===id);if(i>=0){S.months[k]=S.months[k].filter(x=>x.id!==id);writeMonth(k);return;}}}
 function findEntry(id){for(const k in S.months){const e=S.months[k].find(x=>x.id===id);if(e)return e;}return null;}
 /* ---------- version & storage keys ---------- */
-const APP_VERSION='2.0.5 미리보기 · 2026.11.27';
+const APP_VERSION='2.0.6 미리보기 · 2026.11.27';
 const STORE='gagyebu_v2';          // v2's own data
 const LEGACY='gagyebu_v1';         // v1 data: read only, never written by v2
 const PREVIEW=/\/v2(\/|$)/.test(location.pathname);
@@ -263,14 +263,14 @@ function prefSet(k,v){try{localStorage.setItem(PREF+k,v);}catch(e){}}
 
 /* ---------- state ---------- */
 const S = {
-  tab:prefGet('tab','input'), ready:false, offline:false,
+  tab:'input', ready:false,   // the app always opens on 입력 offline:false,
   groups: clone(DEFAULT_GROUPS),
   months:{}, imports:{}, lastBackup:null, copiedFromV1:null,
   date: todayStr(), amt:'', g:null, c:null, memo:'', openGroup:null,
   hy:null, hm:null, q:'', hg:'',
   ty:null, sy:null, sm:null, smode:prefGet('smode','month'), yrOpen:null,
   setOpen:null, hidOpen:false, pending:null, gdelArm:null, idelArm:null,
-  sound:prefGet('sound','J'), size:prefGet('size','normal'), cat:prefGet('cat','light'), intro:true
+  sound:prefGet('sound','J'), size:prefGet('size','normal'), cat:prefGet('cat','light'), introFresh:true
 };
 const now = new Date(); S.hy=S.sy=S.ty=now.getFullYear(); S.hm=S.sm=now.getMonth()+1;
 if(S.size==='large')document.documentElement.classList.add('large');
@@ -343,7 +343,7 @@ function render(){
   const keep=document.activeElement&&document.activeElement.id;
   const sameTab=render.lastTab===S.tab;render.lastTab=S.tab;
   const chipScroll=sameTab?[...el.querySelectorAll('.chips')].map(c=>c.scrollLeft):[];
-  if(S.intro&&S.tab!=='input')S.intro=false;
+  if(S.introFresh&&S.tab!=='input')S.introFresh=false;
   const fn={input:vInput,history:vHistory,table:vTable,stats:vStats,settings:vSettings}[S.tab]||vInput;
   const days=S.lastBackup?Math.floor((Date.now()-Date.parse(S.lastBackup))/864e5):null;
   const hasData=Object.keys(S.months).length||Object.keys(S.imports).length;
@@ -370,7 +370,7 @@ function render(){
   if(pn&&row){const fix=()=>{const on=row.querySelector('.chip.on');if(!on)return;const pr=pn.getBoundingClientRect(),tr=on.getBoundingClientRect();
       pn.style.borderTopLeftRadius=(tr.left-pr.left<18&&tr.right>pr.left)?'0':'16px';pn.style.borderTopRightRadius=(pr.right-tr.right<18&&tr.left<pr.right)?'0':'16px';};
     fix();row.onscroll=fix;}
-  if(S.intro&&!render.introTimer){render.introTimer=setTimeout(()=>{S.intro=false;},2600);}
+  S.introFresh=false;
 }
 
 /* ---------- 입력 ---------- */
@@ -382,7 +382,7 @@ function vInput(){
   const firstOn=og&&vis[0]&&vis[0].name===og.name;
   const cat=CATS[S.cat]||CATS.light;
   return '<section class="screen" aria-label="지출 입력">'+
-  '<div class="top"><div class="brand'+(S.intro?' intro':'')+'" role="img" aria-label="우리집 가계부"><span class="walk" style="display:flex">'+catSvg(S.cat,40,36,true)+'</span><span class="word" style="color:'+cat.ink+'">우리집 가계부</span></div>'+
+  '<div class="top"><button type="button" class="brand'+(S.introFresh?' intro':'')+'" id="b-brand" aria-label="우리집 가계부. 누르면 고양이가 다시 들어와요"><span class="walk" style="display:flex">'+catSvg(S.cat,40,36,true)+'</span><span class="word" style="color:'+cat.ink+'">우리집 가계부</span></button>'+
     '<label class="pill cbtn" for="f-date"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E40AF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'+(S.date===todayStr()?'<span class="today">오늘 · </span>':'')+esc(dateLabel(S.date))+
     '<input id="f-date" type="date" value="'+S.date+'" style="position:absolute;inset:0;opacity:0;width:100%" aria-label="날짜"></label></div>'+
   '<div class="hero amount"><div class="chipline"><span class="itemchip"><i style="background:'+(S.c?color(S.g):'rgba(255,255,255,.4)')+'"></i><span id="amt-item">'+(S.c?esc(S.c):'항목을 고르세요')+'</span></span><span style="font-size:12px;color:rgba(255,255,255,.7)">'+(S.c?esc(S.g):'')+'</span></div>'+
@@ -635,6 +635,7 @@ document.addEventListener('click',ev=>{
   if(d.key)return; // keypad is handled on pointerup
   if(d.open){beep('item');S.openGroup=d.open;render();return;}
   if(d.pick){beep('item');S.g=d.pick;S.c=d.item;S.openGroup=d.pick;render();return;}
+  if(b.id==='b-brand'){const br=document.getElementById('b-brand');beep('item');br.classList.remove('intro');void br.offsetWidth;br.classList.add('intro');return;}
   if(b.id==='b-save'){if(b.classList.contains('ready')){beep('save');saveInput();}return;}
   if(d.edit){openEdit(d.edit);return;}
   if(d.hnav){[S.hy,S.hm]=(+d.hnav<0?prevYM:nextYM)(S.hy,S.hm);render();return;}
@@ -1015,7 +1016,6 @@ function wood(at,freq,vol){
   o.connect(g);g.connect(actx.destination);o.start(at);o.stop(at+len+0.02);
 }
 
-render();
 initDb();
 })();
 </script>
