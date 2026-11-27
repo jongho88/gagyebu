@@ -78,7 +78,8 @@ h2{margin:0;font-size:16px;font-weight:600}
 @keyframes lid{0%,90%,100%{transform:scaleY(0)}93%{transform:scaleY(1)}96%{transform:scaleY(0)}}
 .pupil{animation:look 6s ease-in-out 2s infinite}
 .lid{transform-box:fill-box;transform-origin:center top;transform:scaleY(0);animation:lid 4.8s ease-in-out 2s infinite}
-.pill{height:36px;padding:0 13px;border-radius:18px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;position:relative}
+.pill{height:36px;padding:0 13px;border-radius:18px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;position:relative;white-space:nowrap;flex:0 0 auto}
+html.large .today{display:none}
 /* entry screen */
 .amount{display:flex;flex-direction:column;gap:10px}
 .amount .chipline{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;z-index:1}
@@ -86,7 +87,7 @@ h2{margin:0;font-size:16px;font-weight:600}
 .amount .itemchip i{width:10px;height:10px;border-radius:5px;flex:0 0 auto;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 .amount .v{font-size:44px;font-weight:600;letter-spacing:-1.5px;line-height:1;text-align:right;position:relative;z-index:1}
 .amount .v.zero{color:rgba(255,255,255,.45)}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 0;align-items:flex-end;position:relative;z-index:2}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 0;align-items:flex-end;position:relative;z-index:2}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;height:38px;padding:0 13px;border-radius:19px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink);border:1px solid var(--key-edge);border-bottom-width:3px;background:linear-gradient(180deg,#fff,#F1F5F9);box-shadow:0 2px 4px rgba(15,23,42,.06);margin-bottom:6px;white-space:nowrap}
 .chip .dot{width:8px;height:8px;border-radius:4px;flex:0 0 auto;box-shadow:0 0 0 1.5px rgba(255,255,255,.8)}
@@ -160,6 +161,10 @@ svg text{font-family:var(--f)}
 .itemrow{display:flex;align-items:center;gap:8px}
 .itemrow .field{height:40px;border-radius:10px;font-size:15px;background:#FFFFFF}
 .eye{width:40px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;color:#475569;flex:0 0 auto}
+.addbtn{height:40px;padding:0 12px;flex:0 0 auto;white-space:nowrap;font-size:14px}
+.gname{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px}
+.gname .field{height:44px;font-size:17px!important;font-weight:700;border-width:2px}
+.cap{font-size:12px;color:var(--muted);font-weight:600;margin:6px 0 0 2px}
 .xbtn{width:40px;height:36px;padding:0;flex:0 0 auto;font-size:18px;color:#64748B}
 .xbtn.armed{width:auto;padding:0 12px;font-size:13px;color:var(--up);font-weight:600}
 .check{display:flex;align-items:center;gap:10px;min-height:40px;font-size:14px}
@@ -248,7 +253,7 @@ function addEntry(e){const k=e.d.slice(0,7);S.months[k]=(S.months[k]||[]).concat
 function removeEntry(id){for(const k in S.months){const i=S.months[k].findIndex(x=>x.id===id);if(i>=0){S.months[k]=S.months[k].filter(x=>x.id!==id);writeMonth(k);return;}}}
 function findEntry(id){for(const k in S.months){const e=S.months[k].find(x=>x.id===id);if(e)return e;}return null;}
 /* ---------- version & storage keys ---------- */
-const APP_VERSION='2.0 미리보기 · 2026.11.27';
+const APP_VERSION='2.0.1 미리보기 · 2026.11.27';
 const STORE='gagyebu_v2';          // v2's own data
 const LEGACY='gagyebu_v1';         // v1 data: read only, never written by v2
 const PREVIEW=/\/v2(\/|$)/.test(location.pathname);
@@ -373,12 +378,12 @@ function vInput(){
   const cat=CATS[S.cat]||CATS.light;
   return '<section class="screen" aria-label="지출 입력">'+
   '<div class="top"><div class="brand'+(S.intro?' intro':'')+'" role="img" aria-label="우리집 가계부"><span class="walk" style="display:flex">'+catSvg(S.cat,40,36,true)+'</span><span class="word" style="color:'+cat.ink+'">우리집 가계부</span></div>'+
-    '<label class="pill cbtn" for="f-date"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E40AF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'+(S.date===todayStr()?'오늘 · ':'')+esc(dateLabel(S.date))+
+    '<label class="pill cbtn" for="f-date"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E40AF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'+(S.date===todayStr()?'<span class="today">오늘 · </span>':'')+esc(dateLabel(S.date))+
     '<input id="f-date" type="date" value="'+S.date+'" style="position:absolute;inset:0;opacity:0;width:100%" aria-label="날짜"></label></div>'+
   '<div class="hero amount"><div class="chipline"><span class="itemchip"><i style="background:'+(S.c?color(S.g):'rgba(255,255,255,.4)')+'"></i><span id="amt-item">'+(S.c?esc(S.c):'항목을 고르세요')+'</span></span><span style="font-size:12px;color:rgba(255,255,255,.7)">'+(S.c?esc(S.g):'')+'</span></div>'+
     '<div id="amt-v" class="v num'+(cents?'':' zero')+'">'+money(cents)+'</div></div>'+
-  '<div><div class="chips">'+vis.map(g=>{const on=og&&g.name===og.name;return '<button type="button" class="chip'+(on?' on':'')+'" data-open="'+esc(g.name)+'"'+(on?' style="background:'+tint+';border:1.5px solid '+edge+';border-bottom:none"':'')+'><span class="dot" style="background:'+color(g.name)+'"></span>'+esc(g.name)+'</button>';}).join('')+'</div>'+
-  (og?'<div class="panel" style="background:'+tint+';border:1.5px solid '+edge+';border-radius:'+(firstOn?'0 16px 16px 16px':'16px')+'"><div class="tiles">'+og.items.filter(c=>!isHiddenItem(og,c)).map(c=>{const on=S.g===og.name&&S.c===c;return '<button type="button" class="tile'+(on?' on':'')+'" data-pick="'+esc(og.name)+'" data-item="'+esc(c)+'" title="'+esc(c)+'" style="font-size:'+fitSize(c)+'px"><span class="tl">'+esc(c).replace(/\//g,'/&#8203;')+'</span></button>';}).join('')+'</div></div>':'<p class="note">입력할 분류가 없어요. 설정에서 분류를 추가하거나 다시 보이게 해 주세요.</p>')+'</div>'+
+  '<div><div class="chips">'+vis.map(g=>{const on=og&&g.name===og.name;return '<button type="button" class="chip'+(on?' on':'')+'" data-open="'+esc(g.name)+'"'+(on?' style="background:'+tint+';border:2px solid '+edge+';border-bottom:none"':'')+'><span class="dot" style="background:'+color(g.name)+'"></span>'+esc(g.name)+'</button>';}).join('')+'</div>'+
+  (og?'<div class="panel" style="background:'+tint+';border:2px solid '+edge+';border-radius:'+(firstOn?'0 16px 16px 16px':'16px')+'"><div class="tiles">'+og.items.filter(c=>!isHiddenItem(og,c)).map(c=>{const on=S.g===og.name&&S.c===c;return '<button type="button" class="tile'+(on?' on':'')+'" data-pick="'+esc(og.name)+'" data-item="'+esc(c)+'" title="'+esc(c)+'" style="font-size:'+fitSize(c)+'px"><span class="tl">'+esc(c).replace(/\//g,'/&#8203;')+'</span></button>';}).join('')+'</div></div>':'<p class="note">입력할 분류가 없어요. 설정에서 분류를 추가하거나 다시 보이게 해 주세요.</p>')+'</div>'+
   '<input id="f-memo" class="field" type="text" placeholder="메모 (선택)" value="'+esc(S.memo)+'" aria-label="메모">'+
   '<div class="keypad" role="group" aria-label="금액 키패드">'+['1','2','3','4','5','6','7','8','9','.','0','del'].map(k=>'<button type="button" class="key num'+(k==='.'||k==='del'?' fn':'')+'" data-key="'+k+'"'+(k==='del'?' aria-label="지우기"':'')+'>'+(k==='del'?'⌫':k)+'</button>').join('')+'</div>'+
   '<button type="button" class="save '+(ok?'ready':'idle')+'" id="b-save">'+(ok?esc(S.c)+' '+money(cents)+' 저장':'금액과 항목을 골라 주세요')+'</button>'+
@@ -551,11 +556,11 @@ function vSettings(){
   const gRow=([g,gi])=>{const open=S.setOpen===g.name;const gUsed=g.items.some(c=>used(g.name,c));const visItems=g.items.map((c,ci)=>[c,ci]).filter(([c])=>!isHiddenItem(g,c));
     return '<button type="button" class="gline" data-setopen="'+esc(g.name)+'" aria-expanded="'+open+'"><span class="sw" style="background:'+color(g.name)+'"></span><span style="flex:1;font-size:15px;font-weight:600">'+esc(g.name)+'</span><span class="note" style="font-size:12px">항목 '+visItems.length+'</span><span class="chev" style="'+(open?'transform:rotate(90deg)':'')+'">›</span></button>'+
     (open?'<div style="display:flex;flex-direction:column;gap:6px;padding:4px 0 14px 22px">'+
-      '<div class="itemrow"><input class="field" style="font-weight:600" id="gn-'+gi+'" data-gren="'+gi+'" value="'+esc(g.name)+'" aria-label="분류 이름">'+
-        (gUsed?'<button type="button" class="cbtn eye" data-ghide="'+gi+'" aria-label="'+esc(g.name)+' 분류 가리기" title="가리기">'+EYE_OFF+'</button>':'<button type="button" class="cbtn xbtn'+(S.gdelArm===gi?' armed':'')+'" data-gdel="'+gi+'" aria-label="'+esc(g.name)+' 분류 지우기">'+(S.gdelArm===gi?'지우기':'×')+'</button>')+'</div>'+
-      visItems.map(([c,ci])=>'<div class="itemrow"><input class="field" id="it-'+gi+'-'+ci+'" data-ren="'+gi+'" data-ci="'+ci+'" value="'+esc(c)+'" aria-label="'+esc(g.name)+' 항목 이름">'+
+      '<div class="gname" style="background:'+mix(color(g.name),0.2)+'"><span class="cap" style="margin:0">분류 이름</span><div class="itemrow"><input class="field" style="border-color:'+mix(color(g.name),0.8)+'" id="gn-'+gi+'" data-gren="'+gi+'" value="'+esc(g.name)+'" aria-label="분류 이름">'+
+        (gUsed?'<button type="button" class="cbtn eye" data-ghide="'+gi+'" aria-label="'+esc(g.name)+' 분류 가리기" title="가리기">'+EYE_OFF+'</button>':'<button type="button" class="cbtn xbtn'+(S.gdelArm===gi?' armed':'')+'" data-gdel="'+gi+'" aria-label="'+esc(g.name)+' 분류 지우기">'+(S.gdelArm===gi?'지우기':'×')+'</button>')+'</div></div>'+
+      '<span class="cap">항목 '+visItems.length+'개</span>'+visItems.map(([c,ci])=>'<div class="itemrow"><input class="field" id="it-'+gi+'-'+ci+'" data-ren="'+gi+'" data-ci="'+ci+'" value="'+esc(c)+'" aria-label="'+esc(g.name)+' 항목 이름">'+
         (used(g.name,c)?'<button type="button" class="cbtn eye" data-ihide="'+gi+'" data-ci="'+ci+'" aria-label="'+esc(c)+' 가리기" title="가리기">'+EYE_OFF+'</button>':'<button type="button" class="cbtn xbtn'+(S.idelArm===gi+'-'+ci?' armed':'')+'" data-del="'+gi+'" data-ci="'+ci+'" aria-label="'+esc(c)+' 지우기">'+(S.idelArm===gi+'-'+ci?'지우기':'×')+'</button>')+'</div>').join('')+
-      '<div class="itemrow"><input class="field" id="add-'+gi+'" placeholder="+ 새 항목" aria-label="'+esc(g.name)+'에 새 항목" style="border-style:dashed"><button type="button" class="cpri" style="height:38px;padding:0 14px" data-add="'+gi+'">추가</button></div></div>':'');};
+      '<div class="itemrow"><input class="field" id="add-'+gi+'" placeholder="새 항목 이름" aria-label="'+esc(g.name)+'에 새 항목" style="border-style:dashed"><button type="button" class="cpri addbtn" data-add="'+gi+'">+ 추가</button></div></div>':'');};
   return '<section class="screen" aria-label="설정">'+
   '<div class="top"><h1>설정</h1><span class="note num" style="font-size:12px">버전 '+APP_VERSION+'</span></div>'+
   (PREVIEW?'<div class="card" style="background:#F5F3FF;border-color:#DDD6FE"><h2>미리보기</h2><p class="note">v1의 기록을 복사해서 보여주고 있어요'+(S.copiedFromV1?' ('+esc(S.copiedFromV1.slice(0,10))+' 복사)':'')+'. 여기서 입력하거나 고친 건 v1에 반영되지 않아요.</p><button type="button" class="cbtn" style="height:44px;font-weight:600;color:#4C1D95" id="b-recopy">v1 기록 다시 가져오기</button></div>':'')+
@@ -574,7 +579,7 @@ function vSettings(){
     (S.pending?pendingHtml():'')+'</div>'+
   '<div class="card" style="gap:0;padding-bottom:8px"><h2 style="margin-bottom:4px">분류·항목</h2><p class="note" style="font-size:12px;margin-bottom:10px">분류를 누르면 이름을 고치거나 항목을 추가할 수 있어요. 기록이 있는 건 '+EYE_OFF.replace('width="20" height="20"','width="14" height="14" style="vertical-align:-2px"')+' 가리기, 없는 건 ×로 지울 수 있어요.</p>'+
     visG.map(gRow).join('')+
-    '<div class="itemrow" style="border-top:1px solid #F1F5F9;min-height:56px"><input class="field" id="gadd" placeholder="+ 새 분류 이름" aria-label="새 분류 이름" style="border-style:dashed"><button type="button" class="cpri" style="height:38px;padding:0 14px" data-gadd="1">추가</button></div></div>'+
+    '<div class="itemrow" style="border-top:1px solid #F1F5F9;min-height:56px"><input class="field" id="gadd" placeholder="새 분류 이름" aria-label="새 분류 이름" style="border-style:dashed"><button type="button" class="cpri addbtn" data-gadd="1">+ 추가</button></div></div>'+
   ((hidG.length||hidI.length)?'<button type="button" class="cbtn row" style="min-height:54px;padding:0 18px;border-radius:16px;color:#475569;width:100%" data-hidopen="1" aria-expanded="'+S.hidOpen+'">'+EYE_OFF+'<span style="flex:1;text-align:left;font-size:14px;font-weight:500">가린 분류·항목</span><span class="num note" style="font-size:13px">분류 '+hidG.length+' · 항목 '+hidI.length+'</span><span class="chev" style="'+(S.hidOpen?'transform:rotate(90deg)':'')+'">›</span></button>'+
     (S.hidOpen?'<div class="card" style="gap:0">'+hidG.map(([g,gi])=>'<div class="itemrow" style="min-height:52px;border-top:1px solid #F1F5F9"><span class="sw" style="width:12px;height:12px;border-radius:4px;background:'+color(g.name)+'"></span><span style="flex:1;font-weight:600;color:#475569">'+esc(g.name)+' <span class="note" style="display:inline;font-size:12px">분류 · 항목 '+g.items.length+'</span></span><button type="button" class="cbtn eye" style="color:#1E40AF" data-ghide="'+gi+'" aria-label="'+esc(g.name)+' 다시 보이기" title="보이기">'+EYE_ON+'</button></div>').join('')+
       hidI.map(([g,gi,c,ci])=>'<div class="itemrow" style="min-height:52px;border-top:1px solid #F1F5F9"><span style="flex:1;color:#475569">'+esc(c)+' <span class="note" style="display:inline;font-size:12px">'+esc(g.name)+'</span></span><button type="button" class="cbtn eye" style="color:#1E40AF" data-ihide="'+gi+'" data-ci="'+ci+'" aria-label="'+esc(c)+' 다시 보이기" title="보이기">'+EYE_ON+'</button></div>').join('')+'</div>':''):'')+
