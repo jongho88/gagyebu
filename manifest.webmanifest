@@ -7,5 +7,5 @@
   "background_color": "#F6F8FB",
   "theme_color": "#E9EEF5",
   "lang": "ko",
-  "icons": [{ "src": "icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }]
+  "icons": [{ "src": "icon.png?v=2", "sizes": "180x180", "type": "image/png", "purpose": "any" }]
 }

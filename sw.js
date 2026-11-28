@@ -1,9 +1,9 @@
 /* 우리집 가계부 — keeps the app on the phone so it opens without internet.
    The page itself: newest from the internet when it answers within 3 seconds, otherwise the saved copy.
    Library, fonts, icon: the saved copy at once, refreshed in the background. */
-const CACHE = 'gagyebu-r1';
+const CACHE = 'gagyebu-r2';
 const ROOT = new URL('./', self.registration.scope).pathname; // /gagyebu/ — v1/ and v2/ below it are left alone
-const CORE = ['./', './index.html', './icon.png', './manifest.webmanifest',
+const CORE = ['./', './index.html', './icon.png?v=2', './manifest.webmanifest',
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'];
 
 self.addEventListener('install', e => {
