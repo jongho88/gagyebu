@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>우리집 가계부</title>
+<meta name="description" content="휴대폰에서 바로 쓰는 우리 집 지출 기록">
+<meta property="og:type" content="website">
+<meta property="og:title" content="우리집 가계부">
+<meta property="og:description" content="휴대폰에서 바로 쓰는 우리 집 지출 기록">
+<meta property="og:url" content="https://jongho88.github.io/gagyebu/">
+<meta property="og:image" content="https://jongho88.github.io/gagyebu/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="가계부">
@@ -245,10 +252,10 @@ function addEntry(e){const k=e.d.slice(0,7);S.months[k]=(S.months[k]||[]).concat
 function removeEntry(id){for(const k in S.months){const i=S.months[k].findIndex(x=>x.id===id);if(i>=0){S.months[k]=S.months[k].filter(x=>x.id!==id);writeMonth(k);return;}}}
 function findEntry(id){for(const k in S.months){const e=S.months[k].find(x=>x.id===id);if(e)return e;}return null;}
 /* ---------- version & storage keys ---------- */
-const APP_VERSION='2.6 · 2026.12.07';
+const APP_VERSION='2.7 · 2026.12.07';
 const APP_URL='https://jongho88.github.io/gagyebu/';
 // Kakao Developers > 내 애플리케이션 > 앱 > 플랫폼 키 > JavaScript 키. Empty: the button uses the phone's share sheet.
-const KAKAO_KEY='';
+const KAKAO_KEY='f15dc7f92a79c3dae7855c1140eb819b'; // JavaScript key: public by design, works only on the registered domain
 function loadKakao(){
   if(!KAKAO_KEY||window.Kakao)return;
   const sc=document.createElement('script');
@@ -676,7 +683,7 @@ document.addEventListener('click',ev=>{
     const copy=()=>{try{navigator.clipboard.writeText(text+' '+APP_URL).then(()=>toast('앱 주소를 복사했어요. 카톡 대화창에 붙여 넣으세요'),()=>toast('앱 주소: '+APP_URL));}catch(e){toast('앱 주소: '+APP_URL);}};
     if(window.Kakao&&Kakao.isInitialized&&Kakao.isInitialized()){
       try{Kakao.Share.sendDefault({objectType:'feed',
-        content:{title:'우리집 가계부',description:'사파리에서 열고 공유 버튼 → "홈 화면에 추가"를 누르면 앱처럼 쓸 수 있어요.',imageUrl:APP_URL+'icon.png?v=2',imageWidth:180,imageHeight:180,link:{mobileWebUrl:APP_URL,webUrl:APP_URL}},
+        content:{title:'우리집 가계부',description:'사파리에서 열고 공유 버튼 → "홈 화면에 추가"를 누르면 앱처럼 쓸 수 있어요.',imageUrl:APP_URL+'og-image.png',imageWidth:1200,imageHeight:630,link:{mobileWebUrl:APP_URL,webUrl:APP_URL}},
         buttons:[{title:'앱 열기',link:{mobileWebUrl:APP_URL,webUrl:APP_URL}}]});return;}catch(e){}
     }
     if(navigator.share)navigator.share({title:'우리집 가계부',text,url:APP_URL}).catch(e=>{if(e&&e.name!=='AbortError')copy();});else copy();
