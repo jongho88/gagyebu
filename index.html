@@ -203,23 +203,14 @@ nav.tabs button[aria-current="page"] span{width:36px;border-radius:13px;backgrou
 <script>
 (function(){
 'use strict';
-const DEFAULT_GROUPS = [
-  {name:'HOME', items:['Mortgage','Westgate II Maint.','Home Insurance','Home Supplies','Home Improv.']},
-  {name:'AUTO', items:['Tesla','Supercharge','EZ Pass','Auto Ins.','Auto Parts/Gas','Car Wash','Honda Lease','Parking']},
-  {name:'FOOD', items:['Hmart/Lotte','Supermarket','Trader Joe/Aldi','Costco/Walmart','Restaurant','Fast Food','Coffee/Bakery','Alcohol','Amazon']},
-  {name:'BILLS', items:['PSEG','Elizabethtown Gas','Ameri. Water','Edison Sewer','Coway Rental','Life Ins.(AIG)','Verizon Wireless','Google','Apple','Spotify','Netflix']},
-  {name:'HEALTH', items:['영양제/약','Eye Doctors','Doctors','Gym','Activities','CVS','베드미턴']},
-  {name:'BRANDON', items:['Tuition','Housing','윤석Lenses','Living Expenses','Allowance','Gym','Trips','Others','Amazon']},
-  {name:'KATHLEEN', items:['Tuition','Housing','유정 Lenses','Living Expenses','Groceries','Allowance','Books & Supplies','Uber/Trip','Fast food','Amazon','Shopping']},
-  {name:'SHOPPING', items:['Amazon','Pets','Fees','Membership','Bank Fee','Shopping']},
-  {name:'DONATION', items:['PCC','Donation']},
-  {name:'GIFTS', items:['축의금/조의금','선물','사랑방/초대모임']},
-  {name:'TRAVEL', items:['Trips','Vacation']},
-  {name:'OTHERS', items:['Others','Cash']}
+const DEFAULT_GROUPS = [  // sample categories for a phone with no record yet; anyone with a record keeps their own
+  {name:'식비', items:['마트','외식','카페','배달']},
+  {name:'생활', items:['관리비','공과금','통신비','생활용품']},
+  {name:'교통', items:['주유','대중교통','주차','자동차보험']},
+  {name:'기타', items:['병원','쇼핑','선물','여행']}
 ];
-const GROUP_COLORS = {HOME:'#7DB46C',AUTO:'#E9C04B',FOOD:'#9DB8C2',BILLS:'#5B8DE0',HEALTH:'#E08A8A',BRANDON:'#B98AA8',KATHLEEN:'#4FD0DF',SHOPPING:'#A9C99A',DONATION:'#E7A9C4',GIFTS:'#F2DF4E',TRAVEL:'#6BD35E',OTHERS:'#F0A55C'};
+const GROUP_COLORS = {HOME:'#7DB46C',AUTO:'#E9C04B',FOOD:'#9DB8C2',BILLS:'#5B8DE0',HEALTH:'#E08A8A',BRANDON:'#B98AA8',KATHLEEN:'#4FD0DF',SHOPPING:'#A9C99A',DONATION:'#E7A9C4',GIFTS:'#F2DF4E',TRAVEL:'#6BD35E',OTHERS:'#F0A55C','식비':'#9DB8C2','생활':'#7DB46C','교통':'#E9C04B','기타':'#F0A55C'}; // keeps the colours of categories already in use
 const SPARE_COLORS = ['#C9A27A','#8FA3D9','#D9A0D0','#94C9B5','#D6C27A','#B0B0B0'];
-const STARTER_FAV = [['FOOD','Costco/Walmart'],['FOOD','Hmart/Lotte'],['FOOD','Restaurant'],['FOOD','Coffee/Bakery'],['AUTO','Auto Parts/Gas'],['SHOPPING','Amazon']];
 const MONTHS = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
 const DOW = ['일','월','화','수','목','금','토'];
 /* ---------- helpers ---------- */
@@ -254,7 +245,7 @@ function addEntry(e){const k=e.d.slice(0,7);S.months[k]=(S.months[k]||[]).concat
 function removeEntry(id){for(const k in S.months){const i=S.months[k].findIndex(x=>x.id===id);if(i>=0){S.months[k]=S.months[k].filter(x=>x.id!==id);writeMonth(k);return;}}}
 function findEntry(id){for(const k in S.months){const e=S.months[k].find(x=>x.id===id);if(e)return e;}return null;}
 /* ---------- version & storage keys ---------- */
-const APP_VERSION='2.3 · 2026.11.27';
+const APP_VERSION='2.4 · 2026.12.07';
 const STORE='gagyebu_v2';          // v2's own data
 const LEGACY='gagyebu_v1';         // v1 data: read only, never written by v2
 const PREVIEW=/\/v2(\/|$)/.test(location.pathname);
